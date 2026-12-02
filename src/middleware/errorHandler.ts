@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../errors/AppError.js";
 
-export function errorHandler( err: any, _req: Request, res: Response, _next: NextFunction ) {
+export function errorHandler( err: any, req: Request, res: Response, next: NextFunction ) {
      // ১. পরিচিত AppError (যেমন 404, 409)
      if (err instanceof AppError) {
           return res.status(err.statusCode).json({
@@ -14,7 +14,7 @@ export function errorHandler( err: any, _req: Request, res: Response, _next: Nex
      if (err?.code === "22P02") {
           return res.status(400).json({
                success: false,
-               message: "ভুল ID বা ইনপুট ফরম্যাট দেওয়া হয়েছে",
+               message: "Wrong input format",
           });
      }
 

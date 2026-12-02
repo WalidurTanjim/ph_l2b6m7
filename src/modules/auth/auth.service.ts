@@ -19,7 +19,7 @@ const signup = async(payload: User) => {
           console.error("Create user error:", err);
 
           if(err?.code === "23505") {
-               throw new AppError("This email already resigtered. Try another.", 409);
+               throw new AppError("Email already exists", 409);
           }
 
           throw err;
