@@ -1,7 +1,9 @@
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { pool } from "../../config/db.js";
-import { User } from "./auth.interface.js";
+import { SignInUser, User } from "./auth.interface.js";
 import { AppError } from "../../errors/AppError.js";
+import config from "../../config/index.js";
 
 // signup
 const signup = async(payload: User) => {
@@ -24,6 +26,37 @@ const signup = async(payload: User) => {
      }
 }
 
+// signin
+const signin = async(payload: SignInUser) => {
+     const { email, password } = payload;
+
+     try {
+          const result = await pool.query(`SELECT * FROM users WHERE email=$1`, [email]);
+
+          if(result?.rowCount === 0) {
+               throw new AppError("Invali email address", 404);
+          }
+
+          const existingUser = result?.rows[0];
+          const matchedPassword = await bcrypt.compare(password, existingUser?.password);
+
+          if(!matchedPassword) {
+               throw new AppError("Incorrect password", 401);
+          }
+
+          const token = jwt.sign({ id: existingUser?.id, role: existingUser?.role}, config?.JWT_SECRET as string, { expiresIn: '7d' });
+
+          const { password: user_password, ...rest } = existingUser;
+
+          return { rest, token };
+     } catch(err) {
+          console.error("Signin error:", err);
+
+          throw err;
+     }
+}
+
 export const authService = {
      signup,
+     signin
 }

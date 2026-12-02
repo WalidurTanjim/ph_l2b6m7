@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response } from "express"
 import { authService } from "./auth.service.js";
 
-// createUser
-const createUser = async(req: Request, res: Response, next: NextFunction) => {
+// signinsignup
+const signup = async(req: Request, res: Response, next: NextFunction) => {
      const user_body = req?.body;
 
      try{
@@ -20,6 +20,25 @@ const createUser = async(req: Request, res: Response, next: NextFunction) => {
      }
 }
 
+// signin
+const signin = async(req: Request, res: Response, next: NextFunction) => {
+     const user_body = req?.body;
+
+     try {
+          const result = await authService?.signin(user_body);
+          // console.log("Signin user from ctrl:", result)
+
+          return res.status(200).json({
+               success: true,
+               message: "Signin successfully",
+               data: result
+          })
+     } catch(err) {
+          next(err);
+     }
+}
+
 export const authController = {
-     createUser,
+     signup,
+     signin
 }
