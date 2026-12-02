@@ -6,6 +6,7 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded());
 
+// root route
 app.get("/", (req: Request, res: Response) => {
      res.send("Hello Next Level Developers!");
 })
