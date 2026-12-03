@@ -28,6 +28,15 @@ const signin = async(req: Request, res: Response, next: NextFunction) => {
           const result = await authService?.signin(user_body);
           // console.log("Signin user from ctrl:", result)
 
+          const { refreshToken } = result;
+          res.cookie("refresh_token", refreshToken, {
+               secure: false,
+               httpOnly: true,
+               sameSite: "lax",
+               path: "/",
+               domain: "localhost"
+          })
+
           return res.status(200).json({
                success: true,
                message: "Signin successfully",

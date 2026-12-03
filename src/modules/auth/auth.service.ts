@@ -44,11 +44,13 @@ const signin = async(payload: SignInUser) => {
                throw new AppError("Incorrect password", 401);
           }
 
-          const token = jwt.sign({ id: existingUser?.id, role: existingUser?.role}, config?.JWT_SECRET as string, { expiresIn: '7d' });
+          const token = jwt.sign({ id: existingUser?.id, role: existingUser?.role}, config?.JWT_SECRET as string, { expiresIn: '1h' });
+
+          const refreshToken = jwt.sign({ id: existingUser?.id, role: existingUser?.role}, config?.JWT_REFRESH_TOKEN_SECRET as string, { expiresIn: '10d' });
 
           const { password: user_password, ...rest } = existingUser;
 
-          return { rest, token };
+          return { rest, token, refreshToken };
      } catch(err) {
           console.error("Signin error:", err);
 
