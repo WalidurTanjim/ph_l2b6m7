@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import { authRoute } from "./modules/auth/auth.route.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { userRoute } from "./modules/user/user.route.js";
+import { todoRoute } from "./modules/todo/todo.route.js";
 
 const app = express();
 
@@ -19,6 +20,9 @@ app.use("/api/v1", authRoute)
 
 // user route
 app.use("/api/v1/users", userRoute)
+
+// todo route
+app.use("/api/v1/todos", todoRoute)
 
 // 404 not found route
 app.use((_req, res) => {
