@@ -18,9 +18,9 @@ const deleteTodo = async(id: string, user_id: string) => {
           throw new AppError("Todo not found!", 404);
      }
 
-     const existingUser = await pool.query(`SELECT * FROM users WHERE id=$1`, [existingTodo?.rows[0]?.id]);
-     // console.log("user:", existingUser?.rows[0])
-     if(existingUser?.rows[0]?.id !== Number(user_id)) {
+     const existingUser = await pool.query(`SELECT * FROM users WHERE id=$1`, [existingTodo?.rows[0]?.user_id]);
+     // console.log("user:", existingTodo?.rows[0], existingUser?.rows[0], user_id)
+     if(existingUser?.rows[0]?.id !== user_id) {
           throw new AppError("You can't delete this", 401) 
      }
 
