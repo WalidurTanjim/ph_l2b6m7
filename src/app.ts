@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import cookieParser from "cookie-parser"
 import { authRoute } from "./modules/auth/auth.route.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { userRoute } from "./modules/user/user.route.js";
@@ -9,6 +10,7 @@ const app = express();
 // middleware
 app.use(express.json());
 app.use(express.urlencoded());
+app.use(cookieParser())
 
 // root route
 app.get("/", (req: Request, res: Response) => {

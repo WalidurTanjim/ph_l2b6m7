@@ -47,7 +47,24 @@ const signin = async(req: Request, res: Response, next: NextFunction) => {
      }
 }
 
+// generateAccessToken
+const generateAccessToken = async(req: Request, res: Response, next: NextFunction) => {
+     try{
+          const result = await authService?.generateAccessToken(req?.cookies?.refresh_token as string);
+
+          res.status(201).json({
+               success: true,
+               message: "Access token generated successfully",
+               data: result
+          })
+     } catch(err) {
+          console.error("Generate access token err ctrl:", err);
+          next(err);
+     }
+}
+
 export const authController = {
      signup,
-     signin
+     signin,
+     generateAccessToken
 }

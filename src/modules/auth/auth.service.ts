@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import { pool } from "../../config/db.js";
 import { SignInUser, User } from "./auth.interface.js";
 import { AppError } from "../../errors/AppError.js";
@@ -58,7 +58,55 @@ const signin = async(payload: SignInUser) => {
      }
 }
 
+// generateAccessToken
+const generateAccessToken = async(token: string) => { 
+     // if(!token) {
+     //      throw new AppError("Forbidden access", 401)
+     // }
+
+     // const decoded = jwt.verify(token, config?.JWT_REFRESH_TOKEN_SECRET as string) as JwtPayload;
+
+     // const user = await pool.query(`SELECT * FROM users WHERE id=$1`, [decoded?.id]);
+
+     // if(user?.rowCount === 0) {
+     //      throw new AppError("User not found!",404)
+     // }
+
+     // const user_payload: {
+     //      id: string;
+     //      role: string;
+     // } = {
+     //      id: user?.rows[0]?.id,
+     //      role: user?.rows[0]?.role
+     // }
+     // const access_token = jwt.sign(user_payload, config?.JWT_SECRET as string, { expiresIn: "1h" });
+     // return { access_token };
+
+     if(!token) {
+          throw new AppError("Forbidden access", 401)
+     }
+
+     const decoded = jwt.verify(token, config?.JWT_REFRESH_TOKEN_SECRET as string) as JwtPayload;
+
+     const user = await pool.query(`SELECT * FROM users WHERE id=$1`, [decoded?.id]);
+     if(user?.rowCount === 0) {
+          throw new AppError("User not found!", 404)
+     }
+
+     const user_payload: {
+          id: string;
+          role: string;
+     } = {
+          id: user?.rows[0]?.id,
+          role: user?.rows[0]?.role
+     };
+
+     const access_token = jwt.sign(user_payload, config?.JWT_SECRET as string, { expiresIn: "1h" });
+     return { access_token }
+}
+
 export const authService = {
      signup,
-     signin
+     signin, 
+     generateAccessToken
 }
