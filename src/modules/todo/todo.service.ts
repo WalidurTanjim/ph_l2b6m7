@@ -1,4 +1,5 @@
 import { pool } from "../../config/db.js";
+import { AppError } from "../../errors/AppError.js";
 import { CreateTodo } from "./todo.interface.js";
 
 // createTodo
@@ -10,6 +11,24 @@ const createTodo = async(payload: CreateTodo) => {
      return result?.rows[0]
 }
 
+// deleteTodo
+const deleteTodo = async(id: string, user_id: string) => {
+     const existingTodo = await pool.query(`SELECT * FROM todos WHERE id=$1`, [id]);
+     if(existingTodo.rowCount === 0) {
+          throw new AppError("Todo not found!", 404);
+     }
+
+     const existingUser = await pool.query(`SELECT * FROM users WHERE id=$1`, [existingTodo?.rows[0]?.id]);
+     // console.log("user:", existingUser?.rows[0])
+     if(existingUser?.rows[0]?.id !== Number(user_id)) {
+          throw new AppError("You can't delete this", 401) 
+     }
+
+     const result = await pool.query(`DELETE FROM todos WHERE id=$1`, [id]);
+     return result;
+}
+
 export const todoService = {
-     createTodo
+     createTodo,
+     deleteTodo,
 }

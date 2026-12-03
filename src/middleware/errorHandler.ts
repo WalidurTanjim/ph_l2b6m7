@@ -23,6 +23,6 @@ export function errorHandler( err: any, req: Request, res: Response, next: NextF
 
      return res.status(500).json({
           success: false,
-          message: "Internal Server Error",
+          message: err?.message || "Internal Server Error",
      });
 }

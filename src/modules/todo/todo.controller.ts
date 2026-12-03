@@ -17,6 +17,23 @@ const createTodo = async(req: Request, res: Response, next: NextFunction) => {
      }
 }
 
+// deleteTodo
+const deleteTodo = async(req: Request, res: Response, next: NextFunction) => {
+     const { id } = req?.user;
+     try{
+          const result = await todoService?.deleteTodo(req?.params?.id as string, id);
+          console.log(result)
+          return res.status(204).json({
+               success: true,
+               message: `Todo deleted successfully. ID: ${req?.params?.id}` 
+          })
+     }catch(err) {
+          console.error("Delete todo err ctrl:", err);
+          next(err);
+     }
+}
+
 export const todoController = {
      createTodo,
+     deleteTodo,
 }
